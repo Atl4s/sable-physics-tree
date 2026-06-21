@@ -12,8 +12,8 @@ Upload uild/libs/sable-physics-tree-0.1.0.jar.
 - Loader: NeoForge
 - License: MIT
 - Dependencies: NeoForge, Minecraft 1.21.1, Sable 2.0.3+
-- Source: https://github.com/n3m0/sable-physics-tree
-- Issues: https://github.com/n3m0/sable-physics-tree/issues
+- Source: https://github.com/Atl4s/sable-physics-tree
+- Issues: https://github.com/Atl4s/sable-physics-tree/issues
 
 ## Build
 

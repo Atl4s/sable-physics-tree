@@ -1,4 +1,4 @@
-package dev.n3m0.sablephysicstree;
+package dev.atl4s.sablephysicstree;
 
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;

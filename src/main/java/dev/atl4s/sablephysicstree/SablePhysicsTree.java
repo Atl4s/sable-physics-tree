@@ -1,4 +1,4 @@
-package dev.n3m0.sablephysicstree;
+package dev.atl4s.sablephysicstree;
 
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.Mod;
