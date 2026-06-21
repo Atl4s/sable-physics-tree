@@ -24,5 +24,5 @@ MIT
 
 ## Links
 
-- Source: https://github.com/n3m0/sable-physics-tree
-- Issues: https://github.com/n3m0/sable-physics-tree/issues
+- Source: https://github.com/Atl4s/sable-physics-tree
+- Issues: https://github.com/Atl4s/sable-physics-tree/issues
