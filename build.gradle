@@ -1,0 +1,75 @@
+plugins {
+    id 'java'
+}
+
+group = project.maven_group
+version = project.mod_version
+
+base {
+    archivesName = project.archives_base_name
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+def defaultInstance = 'C:/Users/n3m0/curseforge/minecraft/Instances/tfg-aero (test)'
+def defaultInstall = 'C:/Users/n3m0/curseforge/minecraft/Install'
+def instanceDir = file(findProperty('minecraftInstance') ?: defaultInstance)
+def installDir = file(findProperty('minecraftInstall') ?: defaultInstall)
+
+def firstFile(File dir, String pattern) {
+    def files = fileTree(dir: dir, include: pattern).files.sort { a, b -> b.name <=> a.name }
+    if (files.isEmpty()) throw new GradleException("Missing dependency matching ${pattern} in ${dir}")
+    return files.first()
+}
+
+def minecraftClientJar = firstFile(new File(installDir, 'libraries/net/minecraft/client'), '**/client-*-srg.jar')
+def neoForgeDir = new File(installDir, 'libraries/net/neoforged/neoforge')
+def neoForgeVersionDir = neoForgeDir.listFiles()?.findAll { it.directory }?.sort { a, b -> b.name <=> a.name }?.first()
+if (neoForgeVersionDir == null) throw new GradleException("Missing NeoForge libraries in ${neoForgeDir}")
+def sableJar = firstFile(new File(instanceDir, 'mods'), 'sable-neoforge-1.21.1-*.jar')
+def localDeps = file("$buildDir/local-deps")
+
+tasks.register('prepareLocalDeps', Copy) {
+    from(zipTree(sableJar)) {
+        include 'META-INF/jarjar/sable-companion-common-*.jar'
+        include 'META-INF/jarjar/veil-neoforge-*.jar'
+        eachFile { details -> details.path = details.name }
+        includeEmptyDirs = false
+    }
+    into localDeps
+}
+
+compileJava.dependsOn tasks.named('prepareLocalDeps')
+
+dependencies {
+    compileOnly files(minecraftClientJar)
+    compileOnly files(new File(neoForgeVersionDir, "neoforge-${neoForgeVersionDir.name}-universal.jar"))
+    compileOnly files(new File(neoForgeVersionDir, "neoforge-${neoForgeVersionDir.name}-client.jar"))
+    compileOnly files(fileTree(dir: new File(installDir, 'libraries/net/neoforged/fancymodloader'), include: '**/*.jar'))
+    compileOnly files(fileTree(dir: new File(installDir, 'libraries/net/neoforged/bus'), include: '**/*.jar'))
+    compileOnly files(fileTree(dir: new File(installDir, 'libraries/net/fabricmc/sponge-mixin'), include: '**/*.jar'))
+    compileOnly files(fileTree(dir: new File(installDir, 'libraries/org/joml/joml'), include: '**/*.jar'))
+    compileOnly files(fileTree(dir: new File(installDir, 'libraries/it/unimi/dsi/fastutil'), include: '**/*.jar'))
+    compileOnly files(fileTree(dir: new File(installDir, 'libraries/org/slf4j/slf4j-api'), include: '**/*.jar'))
+    compileOnly files(sableJar)
+    compileOnly files(fileTree(dir: localDeps, include: '*.jar'))
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes(
+            'Implementation-Title': project.mod_name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': 'n3m0'
+        )
+    }
+}
